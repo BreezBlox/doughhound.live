@@ -23,9 +23,9 @@ A personal finance tracking app that stores your data in your own Google Sheet.
 # Install dependencies
 npm install
 
-# Create .env file with your Google Client ID
+# Create .env file with your Supabase project values
 cp .env.example .env.local
-# Edit .env.local with your VITE_GOOGLE_CLIENT_ID
+# Edit .env.local with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
 
 # Start dev server
 npm run dev
@@ -36,15 +36,33 @@ npm run dev
 Deploy to Vercel:
 
 1. Import this repo in Vercel
-2. Add environment variable: `VITE_GOOGLE_CLIENT_ID`
+2. Add environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`
 3. Deploy
 
-## Google Cloud Setup
+## Auth Setup
 
-1. Create a project at [console.cloud.google.com](https://console.cloud.google.com)
-2. Enable Google Sheets API
-3. Create OAuth 2.0 credentials (Web application)
-4. Add your domains to Authorized JavaScript origins
+This app signs users in through Supabase Auth with Google as the provider.
+
+1. In Google Cloud / Google Auth Platform, create or restore a project.
+2. Enable the Google Sheets API.
+3. Configure the OAuth consent screen / audience for the Google accounts that may sign in.
+4. Create an OAuth 2.0 Client ID with application type `Web application`.
+5. Add JavaScript origins:
+   - `https://doughhound.live`
+   - `https://doughhoundlive.vercel.app`
+   - `http://localhost:5173` for local development
+6. Add the Supabase Google callback URL as an authorized redirect URI:
+   - `https://YOUR_SUPABASE_PROJECT_REF.supabase.co/auth/v1/callback`
+7. Save the Google Client ID and Client Secret.
+8. In Supabase, go to Authentication > Providers > Google, enable Google, and paste the Google Client ID and Client Secret.
+9. In Supabase Authentication > URL Configuration, set Site URL to the active production URL and add local / preview redirect URLs as needed:
+   - `https://doughhound.live` after DNS is restored
+   - `https://doughhoundlive.vercel.app` while using the current Vercel production URL
+   - `http://localhost:5173/**` for local development
+10. Run the SQL in `supabase/migrations/20260428234500_create_profiles.sql` in the Supabase SQL editor.
+11. In Vercel, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, then redeploy.
+
+Do not put the Google Client Secret in Vercel or in frontend `.env` files. The secret belongs in Supabase's Google provider settings only.
 
 ---
 

@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/auth/AuthContext';
 
 export default function Login() {
-    const { login, user } = useAuth();
+    const { login, user, authError, isLoading } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -55,6 +55,7 @@ export default function Login() {
                 <div className="flex justify-center mb-6">
                     <button
                         onClick={handleLogin}
+                        disabled={isLoading}
                         className="flex items-center gap-3 bg-white text-gray-900 px-6 py-3 rounded shadow hover:bg-gray-100 transition-colors font-medium text-sm font-sans"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" className="w-5 h-5">
@@ -66,6 +67,12 @@ export default function Login() {
                         Sign in with Google
                     </button>
                 </div>
+
+                {authError && (
+                    <p className="text-red-300 text-xs text-center font-mono mb-6">
+                        {authError}
+                    </p>
+                )}
 
                 <p className="text-mgs-gray text-xs text-center font-mono">
                     Your data is stored in your own Google Sheet.

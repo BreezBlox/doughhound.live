@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/services/supabaseClient';
+import { isSupabaseConfigured, supabase } from '@/services/supabaseClient';
 import { fetchProfileSheetId, getSupabaseUserId, upsertProfileSheetId } from '@/services/profileService';
 
 // User type from Google OAuth
@@ -20,6 +20,7 @@ interface AuthContextType {
   user: AppUser | null;
   accessToken: string | null;
   isLoading: boolean;
+  authError: string | null;
   login: () => Promise<void>;
   logout: () => Promise<void>;
   setSheetId: (sheetId: string) => Promise<void>;
@@ -94,6 +95,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [supabaseUserId, setSupabaseUserId] = useState<string | null>(null);
   const isLoadingRef = useRef(isLoading);
 
@@ -104,6 +106,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
   // Load user from storage on mount
   useEffect(() => {
     logAuthStage('init:mount');
+    if (!isSupabaseConfigured || !supabase) {
+      console.warn('[auth] Supabase is not configured; skipping session initialization');
+      setUser(null);
+      setAccessToken(null);
+      setSupabaseUserId(null);
+      setAuthError('Authentication is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.');
+      setIsLoading(false);
+      return;
+    }
+
     const loadTimeoutId = window.setTimeout(() => {
       if (!isLoadingRef.current) {
         return;
@@ -123,6 +135,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setUser(null);
           setAccessToken(null);
           setSupabaseUserId(null);
+          setAuthError(null);
           safeStorageRemove(USER_STORAGE_KEY);
           safeStorageRemove(TOKEN_STORAGE_KEY);
           return;
@@ -181,6 +194,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setSupabaseUserId(userId);
         setUser(appUser);
         setAccessToken(effectiveToken);
+        setAuthError(null);
         safeStorageSet(USER_STORAGE_KEY, JSON.stringify(appUser));
         if (provider_token) {
           safeStorageSet(TOKEN_STORAGE_KEY, provider_token);
@@ -190,6 +204,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setUser(null);
         setAccessToken(null);
         setSupabaseUserId(null);
+        setAuthError('Authentication failed while loading your session. Try signing in again.');
         safeStorageRemove(USER_STORAGE_KEY);
         safeStorageRemove(TOKEN_STORAGE_KEY);
       } finally {
@@ -206,6 +221,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         await applySession(data.session);
       } catch (error) {
         console.warn('Supabase session load failed:', error);
+        setAuthError('Authentication failed while loading your session. Try signing in again.');
         setIsLoading(false);
       }
     };
@@ -224,14 +240,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const login = async () => {
+    if (!supabase) {
+      setAuthError('Authentication is not configured. Add the Supabase environment variables in Vercel, then redeploy.');
+      return;
+    }
+
+    setAuthError(null);
     const redirectTo = window.location.origin;
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        scopes: 'openid email profile https://www.googleapis.com/auth/spreadsheets',
-        redirectTo,
-      },
-    });
+    const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          scopes: 'openid email profile https://www.googleapis.com/auth/spreadsheets',
+          redirectTo,
+        },
+      });
+
+    if (error) {
+      console.warn('Supabase OAuth sign-in failed:', error.message);
+      setAuthError(error.message);
+    }
   };
 
   const logout = async () => {
@@ -240,7 +267,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     safeStorageRemove(USER_STORAGE_KEY);
     safeStorageRemove(TOKEN_STORAGE_KEY);
     setSupabaseUserId(null);
-    await supabase.auth.signOut();
+    setAuthError(null);
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
   };
 
   const setSheetId = async (sheetId: string) => {
@@ -263,7 +293,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, accessToken, isLoading, login, logout, setSheetId }}>
+    <AuthContext.Provider value={{ user, accessToken, isLoading, authError, login, logout, setSheetId }}>
       {children}
     </AuthContext.Provider>
   );
