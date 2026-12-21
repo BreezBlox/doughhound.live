@@ -8,7 +8,6 @@ import BillForm from "@/components/BillForm";
 import CsvImport from "@/components/CsvImport";
 import PaycheckForm from "@/components/PaycheckForm";
 import EntryList from "@/components/EntryList";
-import { FinancialEntry } from "@/types";
 import PurchaseForm from "@/components/PurchaseForm";
 import PurchaseRadio from "@/components/ui/purchase-radio";
 import OnboardingDialog from "@/components/OnboardingDialog";
