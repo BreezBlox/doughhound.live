@@ -10,7 +10,7 @@ const DASHBOARD_SHEET_NAME = 'Dashboard';
 // Sheet structure: Header row + data rows
 const HEADERS = ['id', 'type', 'name', 'amount', 'date', 'frequency', 'occurrenceLimit', 'stopDate', 'customDates'];
 
-const SUPPORTED_FREQUENCIES: Frequency[] = ['one-time', 'weekly', 'bi-weekly', 'every-4-weeks', 'monthly'];
+const SUPPORTED_FREQUENCIES: Frequency[] = ['one-time', 'weekly', 'every-10-days', 'bi-weekly', 'every-4-weeks', 'monthly'];
 
 function parseFrequency(value: unknown): Frequency {
     if (typeof value === 'string' && SUPPORTED_FREQUENCIES.includes(value as Frequency)) {

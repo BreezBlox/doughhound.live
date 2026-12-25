@@ -8,6 +8,9 @@ function advanceRecurringDate(date: Date, frequency: Frequency): boolean {
     case "weekly":
       date.setDate(date.getDate() + 7);
       return true;
+    case "every-10-days":
+      date.setDate(date.getDate() + 10);
+      return true;
     case "bi-weekly":
       date.setDate(date.getDate() + 14);
       return true;

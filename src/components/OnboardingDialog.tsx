@@ -193,7 +193,7 @@ const onboardingSteps = [
         </p>
         <div className="bg-ops-bg border border-ops-border rounded p-3 font-mono text-xs space-y-1">
           <div className="text-ops-dim uppercase text-[10px]">Frequency</div>
-          <div className="text-ops-text">Weekly | Bi-Weekly | Monthly | Every 4 Weeks</div>
+          <div className="text-ops-text">Weekly | Every 10 Days | Bi-Weekly | Monthly | Every 4 Weeks</div>
         </div>
         <p className="text-ops-text leading-relaxed">
           Use the <span className="text-ops-accent font-bold">Limit</span> field for installment plans (e.g., AfterPay).

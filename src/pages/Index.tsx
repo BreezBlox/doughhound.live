@@ -547,6 +547,7 @@ const Index = () => {
                         <SelectContent className="bg-ops-card border-ops-border text-white">
                           <SelectItem value="one-time">One-Time</SelectItem>
                           <SelectItem value="weekly">Weekly</SelectItem>
+                          <SelectItem value="every-10-days">Every 10 Days</SelectItem>
                           <SelectItem value="bi-weekly">Bi-Weekly</SelectItem>
                           <SelectItem value="monthly">Monthly</SelectItem>
                           <SelectItem value="every-4-weeks">Every 4 Weeks</SelectItem>

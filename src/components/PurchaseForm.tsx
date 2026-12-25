@@ -7,6 +7,7 @@ import MultiDateCalendar from "./ui/MultiDateCalendar";
 
 const FREQUENCY_OPTIONS: Frequency[] = [
   "weekly",
+  "every-10-days",
   "bi-weekly",
   "monthly",
   "one-time"
@@ -149,6 +150,7 @@ const PurchaseForm: React.FC<PurchaseFormProps> = ({
           className="w-full font-roboto-mono bg-mgs-darkgray border-mgs-gray text-mgs-lightertext py-2 px-3 rounded-none"
         >
           <option value="weekly">Weekly</option>
+          <option value="every-10-days">Every 10 Days</option>
           <option value="bi-weekly">Bi-Weekly</option>
           <option value="monthly">Monthly</option>
           <option value="one-time">One-Time</option>
