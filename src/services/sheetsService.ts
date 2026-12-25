@@ -176,7 +176,7 @@ export async function fetchEntries(config: SheetsServiceConfig): Promise<Financi
 
     try {
         const response = await fetch(
-            `${SHEETS_API_BASE}/${sheetId}/values/${SHEET_NAME}!A2:I1000`,
+            `${SHEETS_API_BASE}/${sheetId}/values/${SHEET_NAME}!A2:I`,
             {
                 headers: {
                     'Authorization': `Bearer ${accessToken}`,

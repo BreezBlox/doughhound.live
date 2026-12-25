@@ -1,3 +1,5 @@
+import Spending from "@/components/Spending";
+import { reconcile } from "@/utils/spending";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import LineGraph, { IntervalType } from "@/components/LineGraph";
@@ -108,7 +110,7 @@ const Index = () => {
     const recurringEntries = calculateRecurringEntries(visibleEntries, calculationStartDate, endDate);
 
     // 4. Calculate Daily Balance (Raw)
-    const dailyReservesRaw = calculateDailyReserves(recurringEntries, calculationStartDate, endDate);
+    const dailyReservesRaw = calculateDailyReserves(reconcile(recurringEntries), calculationStartDate, endDate);
 
     // 5. Apply Start Balance Offset
     const dailyReserves = dailyReservesRaw.map(dr => ({
@@ -429,6 +431,8 @@ const Index = () => {
                   </div>
                 </CardContent>
               </Card>
+
+              <Spending entries={entries.filter(e => !hiddenIds.includes(e.id))} />
 
               {/* Upcoming Schedule */}
               <div className="space-y-4">
