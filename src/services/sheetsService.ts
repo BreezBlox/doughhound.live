@@ -199,8 +199,12 @@ export async function fetchEntries(config: SheetsServiceConfig): Promise<Financi
             return [];
         }
 
-        // Parse rows into FinancialEntry objects
-        return data.values.map((row: string[]) => {
+        // Sheets includes cleared rows when there are entries below them.
+        // Skip gaps before applying defaults, preserving intentional zero amounts.
+        const rows = data.values.filter((row: string[]) =>
+            row.some(cell => String(cell ?? "").trim() !== "")
+        );
+        return rows.map((row: string[]) => {
             let customDates: string[] | undefined;
             if (row[8]) {
                 try {
